@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Registrar</title></head>
+<body>
+  <h2>Criar Conta</h2>
+  <form id="reg">
+    <input id="username" placeholder="Usuário" required /><br/>
+    <input id="email" placeholder="Email" required /><br/>
+    <input id="password" type="password" placeholder="Senha" required /><br/>
+    <button type="submit">Registrar</button>
+  </form>
+  <a href="login.html">Voltar</a>
+
+  <script>
+    const API_CANDIDATES = [
+      'https://localhost:5194/api',
+      'http://localhost:5194/api',
+      'http://127.0.0.1:5194/api',
+      'https://127.0.0.1:5194/api'
+    ];
+
+    async function apiPost(path, body) {
+      let lastError = null;
+      for (const base of API_CANDIDATES) {
+        try {
+          console.log('Tentando API em', base + path);
+          const res = await fetch(base + path, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body),
+          });
+          if (!res.ok) {
+            let json;
+            try { json = await res.json(); } catch(_) { json = null; }
+            const message = json?.message ?? `${res.status} ${res.statusText}`;
+            throw new Error(message);
+          }
+          return await res.json();
+        } catch (err) {
+          lastError = err;
+          console.warn('Falha em', base, err);
+        }
+      }
+      throw lastError;
+    }
+
+    document.getElementById('reg').addEventListener('submit', async e => {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if (!username || !email || !password) return alert('Preencha todos os campos');
+
+      try {
+        const resp = await apiPost('/auth/register', { username, email, password });
+        console.log('Registrado:', resp);
+        alert('Registrado com sucesso!');
+        location.href = 'login.html';
+      } catch (err) {
+        console.error('Erro no registro:', err);
+        alert('Erro no registro: ' + (err?.message ?? 'ver console'));
+      }
+    });
+  </script>
+</body></html>

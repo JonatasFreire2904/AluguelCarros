@@ -1,0 +1,62 @@
+/* style.css - aparência limpa e responsiva */
+:root {
+  --primary:#004aad;
+  --accent:#0091ff;
+  --danger:#ff4747;
+  --bg:#f7f8fa;
+  --card:#ffffff;
+  --radius:10px;
+}
+
+*{box-sizing:border-box}
+body {
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  margin:0;
+  background:var(--bg);
+  color:#222;
+}
+
+header{
+  background:var(--primary);
+  color:#fff;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:1rem 2rem;
+}
+.logo{font-weight:700;font-size:1.2rem}
+nav a{color:#fff;text-decoration:none;padding:.4rem .8rem;border-radius:8px}
+.btn-primary{background:var(--primary);color:#fff;border:none;padding:.6rem 1rem;border-radius:8px;cursor:pointer}
+.btn-secondary{background:var(--danger);color:#fff;padding:.5rem .9rem;border-radius:8px;cursor:pointer}
+
+/* Hero */
+.hero{
+  padding:4rem 1rem;
+  text-align:center;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff;
+}
+.hero-content{max-width:900px;margin:0 auto}
+.hero h1{font-size:2.4rem;margin-bottom:.6rem}
+
+/* News & containers */
+.news{max-width:1000px;margin:2rem auto;padding:0 1rem}
+.news article{background:var(--card);padding:1rem;border-radius:var(--radius);box-shadow:0 6px 18px rgba(0,0,0,.05);margin-bottom:1rem}
+
+/* Login form */
+.login-container{max-width:420px;margin:3.5rem auto;background:var(--card);padding:1.6rem;border-radius:var(--radius);box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.login-container input, .login-container label{display:block;width:100%}
+.login-container input{padding:.6rem;margin:.5rem 0 1rem;border-radius:8px;border:1px solid #e4e7eb}
+
+/* Cars */
+.cars-container{max-width:1100px;margin:2rem auto;padding:0 1rem}
+.car-list{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.car-card{background:var(--card);padding:1rem;border-radius:var(--radius);box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.car-card h3{margin:0 0 .5rem}
+.unavailable{color:#999;font-weight:700}
+
+/* Footer */
+footer{text-align:center;padding:1rem;background:var(--primary);color:#fff;margin-top:2rem}
+
+/* small */
+@media (max-width:600px){ .hero h1{font-size:1.6rem} header{padding:1rem} }

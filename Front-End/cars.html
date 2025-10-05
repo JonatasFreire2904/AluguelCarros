@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Carros</title></head>
+<body>
+  <h2>Carros Disponíveis</h2>
+  <div id="list">Carregando...</div>
+
+  <script>
+    // === MUDE AQUI para a URL que apareceu no seu `dotnet run` ===
+    // Exemplo: const API = 'https://localhost:5194/api';
+    const API = 'http://localhost:5194/api';
+
+    // Pegamos o user do localStorage (feito no login)
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    if (!user) {
+      alert('Faça login antes.');
+      location.href = 'login.html';
+    }
+
+    async function getCars() {
+      try {
+        console.log('GET', API + '/cars');
+        const res = await fetch(API + '/cars');
+        if (!res.ok) throw new Error(`Status ${res.status} ${res.statusText}`);
+        return await res.json();
+      } catch (err) {
+        console.error('GET /cars falhou:', err);
+        throw err;
+      }
+    }
+
+    async function postRental(body) {
+      try {
+        console.log('POST', API + '/rentals', body);
+        const res = await fetch(API + '/rentals', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+          let json;
+          try { json = await res.json(); } catch(_) { json = null; }
+          throw new Error(json?.message ?? `Status ${res.status} ${res.statusText}`);
+        }
+        return await res.json();
+      } catch (err) {
+        console.error('POST /rentals falhou:', err);
+        throw err;
+      }
+    }
+
+    async function load() {
+      const div = document.getElementById('list');
+      div.innerText = 'Carregando...';
+      try {
+        const cars = await getCars();
+        console.log('Carros vindos de', API, cars);
+        if (!cars || cars.length === 0) {
+          div.innerHTML = '<p>Nenhum carro cadastrado.</p>';
+          return;
+        }
+
+        div.innerHTML = cars.map(c => `
+          <div>
+            <strong>${c.model}</strong> - Placa: ${c.plate} - R$ ${c.pricePerDay}/dia
+            ${c.isAvailable ? `<button data-id="${c.id}">Alugar</button>` : '<span>Indisponível</span>'}
+          </div>
+        `).join('');
+
+        document.querySelectorAll('button[data-id]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const carId = parseInt(btn.getAttribute('data-id'), 10);
+            const days = parseInt(prompt('Quantos dias?'), 10);
+            if (!days || days <= 0) return alert('Dias inválidos');
+            try {
+              await postRental({
+                userId: user.id,
+                carId,
+                startDate: new Date().toISOString(),
+                days
+              });
+              alert('Aluguel confirmado!');
+              load();
+            } catch (err) {
+              alert('Erro ao alugar: ' + (err?.message ?? 'ver console'));
+            }
+          });
+        });
+
+      } catch (err) {
+        div.innerText = 'Erro ao carregar carros. Veja console.';
+        alert('Erro ao carregar carros: ' + (err?.message ?? 'ver console'));
+      }
+    }
+
+    load();
+  </script>
+</body></html>
